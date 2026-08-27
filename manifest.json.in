@@ -1,0 +1,58 @@
+{
+  "manifest_version": 1,
+  "id": "nps",
+  "i18n": {
+    "default": {"name": "NPS Client", "description": "Connect OneKVM to a self-hosted NPS server with npc."},
+    "zh": {"name": "NPS 客户端", "description": "用 npc 把 OneKVM 接到自建 NPS 服务端。"},
+    "zh-TW": {"name": "NPS 用戶端", "description": "用 npc 把 OneKVM 接到自建 NPS 伺服器。"}
+  },
+  "version": "@VERSION@",
+  "api_version": 2,
+  "architecture": "@ARCH@",
+  "kind": "service",
+  "author": "OneKVM",
+  "homepage": "https://github.com/onekvm/onekvm-extension-nps",
+  "entrypoint": "bin/onekvm-nps-controller",
+  "permissions": ["network"],
+  "capabilities": [],
+  "services": [{
+    "id": "npc",
+    "i18n": {
+      "default": {"name": "npc", "description": "Outbound NPS client."},
+      "zh": {"name": "npc", "description": "NPS 出站客户端。"},
+      "zh-TW": {"name": "npc", "description": "NPS 出站用戶端。"}
+    }
+  }],
+  "icon": {"source": "lucide", "name": "waypoints"},
+  "page": {"title": "NPS Client", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "waypoints"}},
+  "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-nps-controller", "arguments": ["--controller"], "timeout_seconds": 5},
+  "methods": {"status": {}},
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["service_enabled", "server_addr", "vkey", "conn_type"],
+    "properties": {
+      "service_enabled": {
+        "type": "boolean", "title": "NPS client", "default": true,
+        "i18n": {"default": "NPS client", "zh": "NPS 客户端", "zh-TW": "NPS 用戶端"}
+      },
+      "server_addr": {
+        "type": "string", "format": "address", "title": "NPS server", "default": "", "maxLength": 253,
+        "i18n": {"default": "NPS server", "zh": "NPS 服务端", "zh-TW": "NPS 伺服器"}
+      },
+      "vkey": {
+        "type": "string", "format": "password", "title": "Client vkey", "default": "", "maxLength": 4096,
+        "i18n": {"default": "Client vkey", "zh": "客户端 vkey", "zh-TW": "用戶端 vkey"}
+      },
+      "conn_type": {
+        "type": "string", "title": "Connection type", "default": "tcp",
+        "enum": ["tcp", "tls", "kcp", "quic", "ws", "wss"],
+        "i18n": {"default": "Connection type", "zh": "连接类型", "zh-TW": "連線類型"}
+      }
+    }
+  },
+  "secret_fields": ["/vkey"],
+  "memory_budget": "16M",
+  "resource_limits": {"memory_max": "32M", "cpu_quota": "30%", "tasks_max": 48, "limit_nofile": 512},
+  "healthcheck": {"type": "exec", "command": ["bin/onekvm-nps-controller", "--health"], "timeout_seconds": 5}
+}
