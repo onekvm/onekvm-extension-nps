@@ -2,9 +2,9 @@
   "manifest_version": 1,
   "id": "nps",
   "i18n": {
-    "default": {"name": "NPS Client", "description": "Connect OneKVM to a self-hosted NPS server with npc."},
-    "zh": {"name": "NPS 客户端", "description": "用 npc 把 OneKVM 接到自建 NPS 服务端。"},
-    "zh-TW": {"name": "NPS 用戶端", "description": "用 npc 把 OneKVM 接到自建 NPS 伺服器。"}
+    "default": {"name": "NPS", "description": "Intranet penetration with a self-hosted NPS."},
+    "zh": {"name": "NPS", "description": "通过自建 NPS 做内网穿透。"},
+    "zh-TW": {"name": "NPS", "description": "透過自建 NPS 做內網穿透。"}
   },
   "version": "@VERSION@",
   "api_version": 2,
@@ -23,8 +23,8 @@
       "zh-TW": {"name": "npc", "description": "NPS 出站用戶端。"}
     }
   }],
-  "icon": {"source": "lucide", "name": "waypoints"},
-  "page": {"title": "NPS Client", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "waypoints"}},
+  "icon": {"source": "custom", "path": "web/logo.svg"},
+  "page": {"title": "NPS", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "custom", "path": "web/logo.svg"}},
   "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-nps-controller", "arguments": ["--controller"], "timeout_seconds": 5},
   "methods": {"status": {}},
   "settings_schema": {
