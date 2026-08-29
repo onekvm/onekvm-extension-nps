@@ -67,12 +67,12 @@
 
       return () => h('section', { class: 'np-page' }, [
         h('div', { class: 'np-heading' }, [
-          h('div', [h('h2', labels.title), h('p', labels.description)]),
-          h(NButton, { secondary: true, loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
+          h('p', labels.description),
+          h(NButton, { secondary: true, size: 'small', loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
         ]),
         error.value ? h(NAlert, { type: 'error', showIcon: false }, { default: () => error.value }) : null,
         h(NSpin, { show: loading.value && status.value.serverAddr == null }, { default: () => h('article', { class: 'np-status' }, [
-          h('div', { class: 'np-status-title' }, [h('strong', labels.status), h(NTag, { type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing })]),
+          h(NTag, { size: 'small', type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing }),
           h('div', { class: 'np-values' }, [valueRow(labels.server, status.value.serverAddr), valueRow(labels.connType, status.value.connType)]),
         ]) }),
         h('article', { class: 'np-settings' }, [
@@ -93,15 +93,15 @@
     apiVersion: 1,
     component: Page,
     styles: [`
-      .np-page { display: grid; gap: 14px; }
-      .np-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-      .np-heading h2 { margin: 0; font-size: 18px; }
-      .np-heading p { margin: 5px 0 0; color: var(--n-text-color-3, #888); max-width: 56ch; line-height: 1.45; }
-      .np-status, .np-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
-      .np-status-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .np-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; }
+      .np-page { display: grid; gap: 10px; }
+      .np-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .np-heading p { margin: 0; color: var(--n-text-color-3, #888); font-size: 13px; line-height: 1.4; }
+      .np-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--n-border-color, #444); border-radius: 6px; }
+      .np-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
+      .np-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
       .np-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
-      .np-value, .np-settings > label, .np-grid > label { display: grid; gap: 7px; min-width: 0; }
+      .np-value { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+      .np-settings > label, .np-grid > label { display: grid; gap: 7px; min-width: 0; }
       .np-settings > label.np-switch, .np-grid > label.np-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .np-value code { overflow-wrap: anywhere; color: var(--n-text-color-1, #e5e7eb); font-family: var(--onekvm-font-mono, ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace); font-size: 13px; font-feature-settings: "tnum" 1, "zero" 1; font-variant-numeric: tabular-nums slashed-zero; font-weight: 500; line-height: 1.5; }
       .np-value small, .np-settings small, .np-muted { color: var(--n-text-color-3, #888); }
