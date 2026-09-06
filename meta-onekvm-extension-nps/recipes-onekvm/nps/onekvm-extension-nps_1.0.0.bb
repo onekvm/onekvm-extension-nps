@@ -36,14 +36,16 @@ ONEKVM_EXTENSION_ID = "nps"
 ONEKVM_EXTENSION_API_VERSION = "2"
 ONEKVM_EXTENSION_MANIFEST_TEMPLATE = "${S}/manifest.json.in"
 
-PACKAGES = "${PN}-dbg ${PN}-runtime ${PN}"
+PACKAGES = "${PN}-dbg npc ${PN}"
 FILES:${PN} = "\
     ${ONEKVM_EXTENSION_ROOT}/bin/onekvm-nps-controller \
     ${ONEKVM_EXTENSION_ROOT}/manifest.json \
     ${ONEKVM_EXTENSION_ROOT}/web \
 "
-FILES:${PN}-runtime = "${ONEKVM_EXTENSION_ROOT}/bin/npc"
-RDEPENDS:${PN} += "${PN}-runtime (= ${EXTENDPKGV})"
+FILES:npc = "${ONEKVM_EXTENSION_ROOT}/bin/npc"
+RDEPENDS:${PN} += "npc"
+RREPLACES:npc += "${PN}-runtime (<= 1.0.0-r0)"
+RCONFLICTS:npc += "${PN}-runtime (<= 1.0.0-r0)"
 
 do_compile() {
     install -d ${B}/bin
