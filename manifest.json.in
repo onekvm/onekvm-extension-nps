@@ -9,7 +9,7 @@
   "version": "@VERSION@",
   "api_version": 2,
   "architecture": "@ARCH@",
-  "kind": "service",
+  "kind": "network",
   "author": "OneKVM",
   "homepage": "https://github.com/onekvm/onekvm-extension-nps",
   "entrypoint": "bin/onekvm-nps-controller",
@@ -26,7 +26,7 @@
   "icon": {"source": "custom", "path": "web/logo.svg"},
   "page": {"title": "NPS", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "custom", "path": "web/logo.svg"}},
   "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-nps-controller", "arguments": ["--controller"], "timeout_seconds": 5},
-  "methods": {"status": {}},
+  "methods": {"status": {}, "config": {}},
   "settings_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -48,6 +48,14 @@
         "type": "string", "title": "Connection type", "default": "tcp",
         "enum": ["tcp", "tls", "kcp", "quic", "ws", "wss"],
         "i18n": {"default": "Connection type", "zh": "连接类型", "zh-TW": "連線類型"}
+      },
+      "use_custom_config": {
+        "type": "boolean", "title": "Use config file", "default": false,
+        "i18n": {"default": "Use config file", "zh": "使用配置文件", "zh-TW": "使用設定檔"}
+      },
+      "custom_config": {
+        "type": "string", "title": "Config file", "default": "", "maxLength": 4096,
+        "i18n": {"default": "Config file", "zh": "配置文件", "zh-TW": "設定檔"}
       }
     }
   },

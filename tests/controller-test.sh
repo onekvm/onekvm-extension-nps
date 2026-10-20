@@ -19,7 +19,9 @@ cat >"$test_root/bin/npc" <<'EOF'
 printf '%s\n' "$@" >"$ONEKVM_EXTENSION_DATA/args"
 EOF
 chmod 0755 "$test_root/bin/npc"
-ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" "$test_root/bin/onekvm-nps-controller" --run
+ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" \
+ONEKVM_NPC="$test_root/bin/npc" \
+    "$test_root/bin/onekvm-nps-controller" --run
 grep -q -- "-config=" "$test_root/data/args"
 grep -q 'server_addr=nps.example.com:8024' "$test_root/data/npc.conf"
 grep -q 'conn_type=tls' "$test_root/data/npc.conf"

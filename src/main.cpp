@@ -141,13 +141,9 @@ bool OptionalInt(json_object *root, const char *name, int &output) {
 }
 
 std::string Executable(std::string_view name) {
-  std::vector<char> buffer(4096);
-  const ssize_t length =
-      readlink("/proc/self/exe", buffer.data(), buffer.size() - 1);
-  if (length <= 0)
-    return "bin/" + std::string(name);
-  buffer[static_cast<std::size_t>(length)] = '\0';
-  return (std::filesystem::path(buffer.data()).parent_path() / name).string();
+  if (name == "npc")
+    return EnvironmentPath("ONEKVM_NPC", "/usr/bin/npc");
+  return std::string(name);
 }
 
 [[noreturn]] void Exec(std::vector<std::string> arguments) {
@@ -259,6 +255,8 @@ struct Settings {
   std::string server_addr;
   std::string vkey;
   std::string conn_type = "tcp";
+  bool use_custom_config = false;
+  std::string custom_config;
 };
 
 bool ValidConn(std::string_view value) {
@@ -289,11 +287,15 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
       OptionalBool(root, "service_enabled", settings.service_enabled) &&
       OptionalString(root, "server_addr", settings.server_addr) &&
       OptionalString(root, "vkey", settings.vkey) &&
-      OptionalString(root, "conn_type", settings.conn_type);
+      OptionalString(root, "conn_type", settings.conn_type) &&
+      OptionalBool(root, "use_custom_config", settings.use_custom_config) &&
+      OptionalString(root, "custom_config", settings.custom_config);
   json_object_put(root);
   if (!valid || settings.server_addr.size() > 253 ||
       settings.vkey.size() > 4096 || !ValidConn(settings.conn_type) ||
-      !SafeIni(settings.server_addr) || !SafeIni(settings.vkey)) {
+      settings.custom_config.size() > 4096 ||
+      (!settings.use_custom_config &&
+       (!SafeIni(settings.server_addr) || !SafeIni(settings.vkey)))) {
     error = "invalid NPS settings";
     return false;
   }
@@ -301,8 +303,23 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
 }
 
 bool Ready(const Settings &settings) {
-  return settings.service_enabled && !settings.server_addr.empty() &&
-         !settings.vkey.empty();
+  if (!settings.service_enabled)
+    return false;
+  if (settings.use_custom_config)
+    return !settings.custom_config.empty();
+  return !settings.server_addr.empty() && !settings.vkey.empty();
+}
+
+std::string RenderConfig(const Settings &settings) {
+  return "[common]\nserver_addr=" + settings.server_addr +
+         "\nvkey=" + settings.vkey +
+         "\nconn_type=" + settings.conn_type +
+         "\nauto_reconnection=true\n";
+}
+
+std::string EffectiveConfig(const Settings &settings) {
+  return settings.use_custom_config ? settings.custom_config
+                                    : RenderConfig(settings);
 }
 
 void PrintStatus(const Settings &settings) {
@@ -325,12 +342,8 @@ void PrintStatus(const Settings &settings) {
 }
 
 int Start(const Settings &settings, const std::string &data, std::string &error) {
-  std::string config = "[common]\nserver_addr=" + settings.server_addr +
-                       "\nvkey=" + settings.vkey +
-                       "\nconn_type=" + settings.conn_type +
-                       "\nauto_reconnection=true\n";
   const std::string config_path = data + "/npc.conf";
-  if (!WriteSecret(config_path, config, error))
+  if (!WriteSecret(config_path, EffectiveConfig(settings), error))
     return 1;
   Exec({Executable("npc"), "-config=" + config_path, "-log=stdout"});
 }
@@ -368,14 +381,33 @@ bool Controller(std::string &error) {
     const std::string method =
         method_valid ? json_object_get_string(method_value) : "";
     json_object_put(root);
-    if (method != "status") {
+    if (method != "status" && method != "config") {
       error = "unknown public method " + method;
       return false;
     }
     Settings settings;
     if (!LoadSettings(true, settings, error))
       return false;
-    PrintStatus(settings);
+    if (method == "config") {
+      json_object *response = json_object_new_object();
+      json_object_object_add(response, "filename",
+                             json_object_new_string("npc.conf"));
+      json_object_object_add(
+          response, "content",
+          json_object_new_string(EffectiveConfig(settings).c_str()));
+      json_object_object_add(
+          response, "custom",
+          json_object_new_boolean(settings.use_custom_config));
+      json_object *plan = json_object_new_object();
+      json_object_object_add(plan, "actions", json_object_new_array());
+      json_object_object_add(plan, "response", response);
+      std::cout << json_object_to_json_string_ext(plan, JSON_C_TO_STRING_PLAIN)
+                << '\n'
+                << std::flush;
+      json_object_put(plan);
+    } else {
+      PrintStatus(settings);
+    }
     return true;
   }
   json_object_put(root);
