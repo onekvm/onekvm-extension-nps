@@ -10,8 +10,8 @@ Connect to a self-hosted NPS server with npc. Create tunnels in the NPS web UI. 
 ## Install and enable
 
 ```sh
-onekvm-plugin-manager enable nps
-onekvm-plugin-manager disable nps
+onekvm-extension enable nps
+onekvm-extension disable nps
 ```
 
 ## License

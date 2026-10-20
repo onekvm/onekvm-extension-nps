@@ -10,8 +10,8 @@
 ## 安装与启用
 
 ```sh
-onekvm-plugin-manager enable nps
-onekvm-plugin-manager disable nps
+onekvm-extension enable nps
+onekvm-extension disable nps
 ```
 
 ## 许可证
