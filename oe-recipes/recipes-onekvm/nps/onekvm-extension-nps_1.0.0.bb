@@ -20,6 +20,8 @@ ONEKVM_EXTENSION_MANIFEST_TEMPLATE = "${S}/manifest.json.in"
 # npc is a separate recipe. externalsrc on this tree must not skip its fetch.
 RDEPENDS:${PN} += "npc"
 
+do_configure[noexec] = "1"
+
 do_compile() {
     install -d ${B}/bin
     ${CXX} ${CXXFLAGS} -I${STAGING_INCDIR} \
