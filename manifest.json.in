@@ -30,7 +30,7 @@
   "settings_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["service_enabled", "server_addr", "vkey", "conn_type"],
+    "required": ["service_enabled", "conn_type"],
     "properties": {
       "service_enabled": {
         "type": "boolean", "title": "NPS client", "default": true,
