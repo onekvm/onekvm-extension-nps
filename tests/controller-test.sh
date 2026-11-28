@@ -11,7 +11,10 @@ printf '%s\n' '{"service_enabled":true,"server_addr":"nps.example.com:8024","vke
 printf '%s' '{"event":"enable","extension_id":"nps","enabled":true}' | run | grep -q '"name":"npc"'
 printf '%s' '{"event":"disable","extension_id":"nps","enabled":false}' | run | grep -q '"type":"remove_all"'
 printf '%s' '{"event":"invoke","extension_id":"nps","enabled":true,"method":"status"}' | run | grep -q '"ready":true'
-ONEKVM_EXTENSION_CONFIG="$test_root/config" "$binary" --health
+if ONEKVM_EXTENSION_CONFIG="$test_root/config" "$binary" --health; then
+  echo "configured service reported healthy without a client" >&2
+  exit 1
+fi
 mkdir -p "$test_root/bin"
 cp "$binary" "$test_root/bin/onekvm-nps-controller"
 cat >"$test_root/bin/npc" <<'EOF'
