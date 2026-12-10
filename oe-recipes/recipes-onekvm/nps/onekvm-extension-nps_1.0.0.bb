@@ -18,7 +18,7 @@ ONEKVM_EXTENSION_API_VERSION = "2"
 ONEKVM_EXTENSION_MANIFEST_TEMPLATE = "${S}/manifest.json.in"
 
 # npc is a separate recipe. externalsrc on this tree must not skip its fetch.
-RDEPENDS:${PN} += "npc (>= 1.0.0-r4)"
+RDEPENDS:${PN} += "npc (>= 1.0.0-r4) onekvm-extension-dedicated-account"
 
 do_configure[noexec] = "1"
 
