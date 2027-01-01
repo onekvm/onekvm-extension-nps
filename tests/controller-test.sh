@@ -3,7 +3,8 @@ set -eu
 binary=$1
 test_root=${TMPDIR:-/tmp}/onekvm-nps-$$
 trap 'rm -rf "$test_root"' EXIT HUP INT TERM
-mkdir -p "$test_root/config" "$test_root/data"
+mkdir -p "$test_root/config" "$test_root/data" "$test_root/sockets"
+export ONEKVM_EXTENSION_SOCKET="$test_root/sockets"
 printf '%s\n' '{"service_enabled":true,"server_addr":"","vkey":"","conn_type":"tcp"}' >"$test_root/config/config.json"
 run() { ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" "$binary" --controller; }
 printf '%s' '{"event":"enable","extension_id":"nps","enabled":true}' | run | grep -q '"type":"remove_all"'
@@ -26,6 +27,7 @@ ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/da
 ONEKVM_NPC="$test_root/bin/npc" \
     "$test_root/bin/onekvm-nps-controller" --run
 grep -q -- "-config=" "$test_root/data/args"
-grep -q 'server_addr=nps.example.com:8024' "$test_root/data/npc.conf"
-grep -q 'conn_type=tls' "$test_root/data/npc.conf"
-[ "$(stat -c '%a' "$test_root/data/npc.conf")" = 600 ]
+grep -q 'server_addr=nps.example.com:8024' "$test_root/sockets/generated/npc.conf"
+grep -q 'conn_type=tls' "$test_root/sockets/generated/npc.conf"
+[ "$(stat -c '%a' "$test_root/sockets/generated/npc.conf")" = 600 ]
+[ ! -e "$test_root/data/npc.conf" ]
